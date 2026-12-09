@@ -1,0 +1,82 @@
+name: "Clovin Security Scan"
+description: "Run authorized AI security scans in CI: penetration tests, cloud audits and compliance checks by Cloy agents."
+author: "Clovin Security"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  github-token:
+    description: "Token used to post the pull request comment. Defaults to the workflow token."
+    required: false
+    default: ${{ github.token }}
+  api-key:
+    description: "Cloy API key (cloy_live_... or cloy_test_...). Required unless oidc-auth is true. Falls back to CLOY_API_KEY env var."
+    required: false
+    default: ""
+  oidc-auth:
+    description: "Use GitHub OIDC token instead of an API key. Requires the job permission `id-token: write` and the Cloy workspace to have GitHub OIDC enabled."
+    required: false
+    default: "false"
+  oidc-audience:
+    description: "Audience shown on the Cloy CI/CD run policy card (clovin:<workspace id>). When set, the job's OIDC token is sent with the run so a policy that requires a verified identity accepts it. Needs the job permission `id-token: write`."
+    required: false
+    default: ""
+  target:
+    description: "Target URL or application to scan"
+    required: true
+  persona:
+    description: "Security agent persona to run (for example pentester, compliance, cloud-security). Default: pentester"
+    required: false
+    default: "pentester"
+  scan-type:
+    description: "Scan type: full_scan, quick_scan, targeted, retest"
+    required: false
+    default: "quick_scan"
+  max-iterations:
+    description: "Maximum agent iterations (higher = deeper scan)"
+    required: false
+    default: "10"
+  timeout:
+    description: "Scan timeout in seconds"
+    required: false
+    default: "600"
+  fail-on-severity:
+    description: "Fail the workflow if findings at or above this severity exist (critical, high, medium, low, none)"
+    required: false
+    default: "high"
+  sarif-file:
+    description: "Path to write SARIF output (for GitHub Code Scanning integration)"
+    required: false
+    default: ""
+  comment-on-pr:
+    description: "Post scan results as a PR comment (true/false)"
+    required: false
+    default: "true"
+  api-url:
+    description: "Cloy API base URL (override for self-hosted)"
+    required: false
+    default: "https://api.clovinsec.com"
+
+outputs:
+  run-id:
+    description: "The Cloy pipeline run ID"
+  status:
+    description: "Final scan status (completed, failed, timeout)"
+  findings-total:
+    description: "Total number of findings"
+  findings-critical:
+    description: "Number of critical findings"
+  findings-high:
+    description: "Number of high findings"
+  findings-medium:
+    description: "Number of medium findings"
+  sarif-path:
+    description: "Path to SARIF file (if generated)"
+  report-url:
+    description: "URL to full report in Cloy dashboard"
+
+runs:
+  using: "node24"
+  main: "dist/index.js"

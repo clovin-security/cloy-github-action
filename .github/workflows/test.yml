@@ -1,0 +1,24 @@
+name: Test
+
+# Manual until @cloy/sdk 1.0.0 is published to npm (the build bundles it).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: dist matches a fresh build
+        run: git diff --exit-code dist/

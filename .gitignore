@@ -1,0 +1,6 @@
+node_modules/
+# A JavaScript action runs the committed bundle (action.yml: dist/index.js), so it is tracked here.
+!dist/
+.env
+*.log
+.DS_Store
