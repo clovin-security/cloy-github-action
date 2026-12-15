@@ -19,3 +19,18 @@ describe('CI run policy context', () => {
     expect(read).toEqual({});
   });
 });
+
+import { requestHeaderHook } from '../ciContext';
+
+describe('requestHeaderHook', () => {
+  it('adds SDK identification to every request and the OIDC token only to the run start', () => {
+    const hook = requestHeaderHook({ sdkName: 'cloy-github-action', sdkVersion: '1.2.3', oidcToken: 'tok' });
+    const start: Record<string, string> = {};
+    hook('POST', '/runs', start);
+    expect(start).toMatchObject({ 'X-Cloy-SDK-Name': 'cloy-github-action', 'X-Cloy-SDK-Version': '1.2.3', 'X-CI-OIDC-Token': 'tok' });
+    const poll: Record<string, string> = {};
+    hook('GET', '/runs/1', poll);
+    expect(poll['X-Cloy-SDK-Name']).toBe('cloy-github-action');
+    expect(poll['X-CI-OIDC-Token']).toBeUndefined();
+  });
+});

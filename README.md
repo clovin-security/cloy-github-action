@@ -38,13 +38,31 @@ jobs:
 
 Pin to the major tag (`@v1`) to receive fixes, or to a full commit SHA for the strictest supply-chain posture.
 
-## Required secret
+## Authentication
 
-| Secret | Where | Notes |
-| --- | --- | --- |
-| `CLOY_API_KEY` | Repository or environment secret | A Cloy API key (`cloy_live_...` or `cloy_test_...`). Create it in the Cloy dashboard. The action masks it in logs. |
+**Recommended: GitHub OIDC (no stored secret).** The job exchanges its short-lived GitHub identity token for access, so there is no key to leak or rotate. Enable GitHub OIDC for your Cloy workspace, then:
 
-Instead of a key you can use GitHub OIDC (`oidc-auth: true`, with `permissions: id-token: write`). Your Cloy workspace must have GitHub OIDC enabled.
+```yaml
+permissions:
+  contents: read
+  id-token: write
+
+steps:
+  - uses: clovin-security/cloy-github-action@v1
+    with:
+      oidc-auth: true
+      target: https://staging.example.com
+```
+
+**Alternative: API key.** Store a Cloy API key (`cloy_live_...` or `cloy_test_...`) as a repository or environment secret named `CLOY_API_KEY` and pass it with `api-key: ${{ secrets.CLOY_API_KEY }}`.
+
+API key hygiene:
+
+- Pass the key only through `secrets.*`. Never write it in the workflow file, a script argument or a log line; the action never prints it and registers it with the runner as a secret so it is masked.
+- Use a key limited to the scans you need, scope it to the repository or an environment, and rotate it on a schedule.
+- Do not pass the key to untrusted steps or to workflows triggered by forks.
+
+Every request from the action carries the headers `X-Cloy-SDK-Name: cloy-github-action` and `X-Cloy-SDK-Version` (the action version), so you can recognise its traffic in your logs.
 
 ## Inputs
 
@@ -89,6 +107,10 @@ Instead of a key you can use GitHub OIDC (`oidc-auth: true`, with `permissions: 
 - The job fails when any finding is at or above `fail-on-severity`, when a finding has an unknown severity, or when the scan fails or times out.
 - High and critical findings whose location is a repository path become file annotations; URL locations are listed in the log and summary only.
 - The API key and OIDC tokens are registered as secrets so they are masked in logs.
+
+## Runtime
+
+The action runs on the Node.js 24 runtime provided by GitHub-hosted runners (`runs.using: node24`). Self-hosted runners need a runner version that supports Node 24.
 
 ## Development
 

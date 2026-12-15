@@ -17,3 +17,17 @@ export function oidcHeaderHook(token: string) {
     if (method === 'POST' && path === '/runs') headers['X-CI-OIDC-Token'] = token;
   };
 }
+
+/** Identification headers sent with every request, so the server can tell this action from other SDK users. */
+export const SDK_NAME_HEADER = 'X-Cloy-SDK-Name';
+export const SDK_VERSION_HEADER = 'X-Cloy-SDK-Version';
+
+/** Request hook: identifies the action on every request, then applies the OIDC run-start hook when a token is given. */
+export function requestHeaderHook(options: { sdkName: string; sdkVersion: string; oidcToken?: string }) {
+  const oidc = options.oidcToken ? oidcHeaderHook(options.oidcToken) : undefined;
+  return (method: string, path: string, headers: Record<string, string>): void => {
+    headers[SDK_NAME_HEADER] = options.sdkName;
+    headers[SDK_VERSION_HEADER] = options.sdkVersion;
+    oidc?.(method, path, headers);
+  };
+}

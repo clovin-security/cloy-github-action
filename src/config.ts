@@ -1,4 +1,10 @@
 
+import pkg from '../package.json';
+
+/** Sent as X-Cloy-SDK-Name / X-Cloy-SDK-Version; the version is read from package.json. */
+export const ACTION_SDK_NAME = 'cloy-github-action';
+export const ACTION_SDK_VERSION: string = pkg.version;
+
 export const DEFAULT_API_URL = 'https://api.clovinsec.com';
 
 export const ENV_CLOY_API_KEY = 'CLOY_API_KEY';
